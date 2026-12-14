@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Counting Down to December 28 ✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-theme="rose">
+  <!-- Cute Passcode Lock Screen -->
+  <div id="lock-screen" class="lock-screen">
+    <div class="lock-card">
+      <div id="padlock-wrapper" class="padlock-wrapper">
+        <svg class="padlock-svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+          <!-- Shackle -->
+          <path class="shackle" d="M20 28V19C20 12.3726 25.3726 7 32 7C38.6274 7 44 12.3726 44 19V28"
+                stroke="currentColor" stroke-width="4.5" stroke-linecap="round" />
+          <!-- Lock Body -->
+          <rect x="14" y="27" width="36" height="28" rx="8" fill="currentColor" fill-opacity="0.18"
+                stroke="currentColor" stroke-width="3.5" />
+          <!-- Cute Heart Keyhole -->
+          <path d="M32 45.5C32 45.5 25 41.2 25 36.8C25 34.7 26.6 33 28.6 33C30.1 33 31.4 33.9 32 35.1C32.6 33.9 33.9 33 35.4 33C37.4 33 39 34.7 39 36.8C39 41.2 32 45.5 32 45.5Z"
+                fill="currentColor" />
+        </svg>
+      </div>
+
+      <p class="lock-eyebrow">PRIVATE SURPRISE</p>
+      <h2 class="lock-title">Enter the secret code</h2>
+      <p id="lock-hint" class="lock-hint">Hint: A very special date ✨</p>
+
+      <!-- 6 Passcode Dots -->
+      <div id="pin-dots" class="pin-dots">
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+      </div>
+
+      <!-- Mobile-Friendly Keypad -->
+      <div class="keypad">
+        <button type="button" class="key-btn" data-key="1">1</button>
+        <button type="button" class="key-btn" data-key="2">2</button>
+        <button type="button" class="key-btn" data-key="3">3</button>
+        <button type="button" class="key-btn" data-key="4">4</button>
+        <button type="button" class="key-btn" data-key="5">5</button>
+        <button type="button" class="key-btn" data-key="6">6</button>
+        <button type="button" class="key-btn" data-key="7">7</button>
+        <button type="button" class="key-btn" data-key="8">8</button>
+        <button type="button" class="key-btn" data-key="9">9</button>
+        <button type="button" class="key-btn action-key" id="clear-pin-btn">Clear</button>
+        <button type="button" class="key-btn" data-key="0">0</button>
+        <button type="button" class="key-btn action-key" id="del-pin-btn">⌫</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating background hearts/sparkles -->
+  <div id="ambient-layer" aria-hidden="true"></div>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Hidden unless ?edit=true is in the URL -->
+  <header id="admin-bar" class="admin-bar hidden">
+    <div class="admin-group">
+      <span class="badge">Preview Mode</span>
+      <button class="pill-btn" data-theme-btn="rose">Rose</button>
+      <button class="pill-btn" data-theme-btn="gold">Gold</button>
+      <button class="pill-btn" data-theme-btn="lavender">Lavender</button>
+    </div>
+    <div class="admin-group">
+      <button id="preview-midnight-btn" class="pill-btn">Test Midnight 🎉</button>
+      <button id="toggle-edit-btn" class="pill-btn primary">Edit Messages</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <p class="eyebrow" id="hero-eyebrow">DECEMBER 28, 2026</p>
+      <h1 class="title">
+        Counting every second until <span id="her-name" class="accent">your day</span>
+      </h1>
+      <p class="subtitle" id="hero-subtitle">
+        A little corner of the internet made just for you.
+      </p>
+
+      <!-- Countdown Grid -->
+      <div id="countdown-grid" class="countdown-grid">
+        <div class="time-card">
+          <span id="days" class="time-val">00</span>
+          <span class="time-label">Days</span>
+        </div>
+        <div class="time-card">
+          <span id="hours" class="time-val">00</span>
+          <span class="time-label">Hours</span>
+        </div>
+        <div class="time-card">
+          <span id="minutes" class="time-val">00</span>
+          <span class="time-label">Minutes</span>
+        </div>
+        <div class="time-card">
+          <span id="seconds" class="time-val">00</span>
+          <span class="time-label">Seconds</span>
+        </div>
+      </div>
+
+      <!-- Birthday Banner (shows at midnight or on preview) -->
+      <div id="celebration-banner" class="celebration-banner hidden">
+        <h2>Happy Birthday, <span id="bday-name">Love</span>! 🎂✨</h2>
+        <p>The wait is officially over. Today is all about celebrating you.</p>
+      </div>
+
+      <button id="burst-btn" class="heart-btn">
+        <span>Send a little love</span> ❤️
+      </button>
+    </section>
+
+    <!-- Main Letter Card -->
+    <section class="letter-card">
+      <div class="letter-header">
+        <span class="quote-mark">“</span>
+        <h2 id="letter-title">Before the clock hits midnight...</h2>
+      </div>
+      <p id="letter-body" class="letter-body"></p>
+      <p id="letter-signoff" class="letter-signoff"></p>
+    </section>
+
+    <!-- Interactive Love Notes -->
+    <section class="notes-section">
+      <h3 class="section-heading">Open a note while you wait</h3>
+      <p class="section-sub">Tap any envelope to read what's inside</p>
+      <div id="notes-grid" class="notes-grid"></div>
+    </section>
+  </main>
+
+  <!-- Note Reader Modal -->
+  <div id="note-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop"></div>
+    <div class="modal-card">
+      <button id="close-modal-btn" class="close-btn" aria-label="Close">✕</button>
+      <span id="modal-tag" class="modal-tag">Note #1</span>
+      <h3 id="modal-title" class="modal-title"></h3>
+      <p id="modal-text" class="modal-text"></p>
+    </div>
+  </div>
+
+  <!-- Live Customizer Drawer (only accessible with ?edit=true) -->
+  <aside id="editor-drawer" class="editor-drawer hidden">
+    <div class="editor-header">
+      <h3>Quick Preview Customizer</h3>
+      <button id="close-editor-btn" class="close-btn">✕</button>
+    </div>
+    <p class="editor-hint">
+      Changes here preview live in your browser. Copy the exported JSON into <code>CONFIG</code> in <code>script.js</code> before pushing to Vercel!
+    </p>
+    <label>Her Nickname
+      <input type="text" id="input-name" />
+    </label>
+    <label>Subtitle
+      <input type="text" id="input-subtitle" />
+    </label>
+    <label>Main Letter
+      <textarea id="input-letter" rows="5"></textarea>
+    </label>
+    <label>Sign-off
+      <input type="text" id="input-signoff" />
+    </label>
+    <button id="copy-config-btn" class="heart-btn full-width">Copy Config for script.js 📋</button>
+  </aside>
+
+  <script src="script.js"></script>
+</body>
+</html>
