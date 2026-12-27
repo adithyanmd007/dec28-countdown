@@ -1,390 +1,243 @@
 <!doctype html>
 <html lang="en" data-theme="rose">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Happy Birthday</title>
-  <link rel="stylesheet" href="./style.css" />
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
+<title>Happy Birthday</title>
+<link rel="stylesheet" href="/birthday/style.css"/>
+<style>
+#balloonLayer{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:132}
+.b-float{position:absolute;bottom:-72px;width:36px;height:44px;border-radius:50% 50% 48% 48%/54% 54% 46% 46%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.78),var(--bc,#ff8fb1) 46%,rgba(0,0,0,.06));box-shadow:0 10px 22px rgba(0,0,0,.1);opacity:.9;will-change:transform,opacity;animation:bRise var(--du,5s) cubic-bezier(.22,.6,.32,1) var(--dl,0s) forwards}
+.b-float::after{content:"";position:absolute;left:50%;top:100%;width:1.5px;height:38px;background:rgba(120,90,105,.38);transform:translateX(-50%)}
+.b-float.b-heart{width:auto;height:auto;background:none;box-shadow:none;font-size:28px;color:var(--bc,#ff7aa2);line-height:1}
+.b-float.b-heart::after{display:none}
+@keyframes bRise{0%{transform:translate3d(0,0,0) scale(.85);opacity:0}12%{opacity:.92}85%{opacity:.85}100%{transform:translate3d(var(--dx,0px),-122dvh,0) rotate(8deg) scale(1.06);opacity:0}}
+#puppetStage{position:fixed;left:50%;bottom:-6px;z-index:138;pointer-events:none;transform:translate3d(-50%,132%,0);opacity:0;transition:transform .62s cubic-bezier(.34,1.56,.64,1),opacity .28s ease}
+#puppetStage.is-up{transform:translate3d(-50%,0,0);opacity:1}
+.puppet-hit{pointer-events:auto;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;-webkit-tap-highlight-color:transparent}
+.puppet-bubble{background:rgba(255,255,255,.95);color:#2a1820;border:1px solid rgba(255,255,255,.95);box-shadow:0 14px 32px rgba(0,0,0,.18);padding:8px 15px;border-radius:999px;font-size:.88rem;font-weight:700;letter-spacing:-.01em;white-space:nowrap;position:relative;transform-origin:center bottom;transform:scale(.6);opacity:0;transition:transform .38s cubic-bezier(.34,1.56,.64,1) .14s,opacity .25s ease .14s}
+.puppet-bubble::after{content:"";position:absolute;left:42%;bottom:-6px;width:12px;height:12px;background:rgba(255,255,255,.95);transform:rotate(45deg);border-radius:2px}
+#puppetStage.is-up .puppet-bubble{transform:scale(1);opacity:1}
+#puppetSvg{width:min(74vw,246px);height:auto;overflow:visible;filter:drop-shadow(0 16px 26px rgba(0,0,0,.22))}
+.horn-unroll{transform-origin:119px 116px;transform:scaleX(.18);transition:transform .3s cubic-bezier(.22,1.5,.36,1)}
+.puppet-hit.is-tooting .horn-unroll{transform:scaleX(1);animation:hornWig .14s ease-in-out 2 .24s}
+.horn-coil{transition:opacity .18s ease}
+.puppet-hit.is-tooting .horn-coil{opacity:0}
+.horn-burst{transform-origin:232px 104px;opacity:0;transform:scale(.3)}
+.puppet-hit.is-tooting .horn-burst{animation:puffPop .65s ease-out .16s forwards}
+.arm-left{transform-origin:72px 162px;animation:armWave 1.1s ease-in-out infinite alternate}
+.hat-group{transform-origin:106px 68px;animation:hatBob 1.3s ease-in-out infinite alternate}
+@keyframes hornWig{0%,100%{transform:scaleX(1) rotate(0deg)}50%{transform:scaleX(1.06) rotate(-5deg)}}
+@keyframes puffPop{0%{opacity:0;transform:scale(.3) translateX(-8px)}30%{opacity:1;transform:scale(1.1) translateX(4px)}100%{opacity:0;transform:scale(1.3) translateX(18px)}}
+@keyframes armWave{from{transform:rotate(-8deg)}to{transform:rotate(14deg)}}
+@keyframes hatBob{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+@media(prefers-reduced-motion:reduce){.arm-left,.hat-group,.b-float{animation:none!important}}
+</style>
 </head>
 <body>
-  <div class="ambient-bg" aria-hidden="true">
-    <span class="blob blob-1"></span>
-    <span class="blob blob-2"></span>
-    <span class="blob blob-3"></span>
+<div class="ambient-bg" aria-hidden="true"><span class="blob blob-1"></span><span class="blob blob-2"></span><span class="blob blob-3"></span></div>
+<div id="balloonLayer" aria-hidden="true"></div>
+<canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+<div id="gateOverlay" class="gate-overlay hidden" role="dialog" aria-modal="true">
+  <div class="gate-card glass">
+    <div class="pill-badge">Locked Surprise</div>
+    <h2 id="gateTitle">Wait for midnight</h2>
+    <p id="gateSub">Something special opens on December 28 at 12:00 AM IST.</p>
+    <div id="gateTimer" class="gate-timer hidden">--:--:--</div>
+    <form id="passForm" class="pass-form" autocomplete="off">
+      <input id="passInput" type="password" inputmode="numeric" maxlength="10" placeholder="Enter passcode" aria-label="Passcode"/>
+      <button id="gateUnlockBtn" type="submit" class="btn-primary">Unlock</button>
+    </form>
+    <p id="passError" class="pass-error" role="alert"></p>
   </div>
+</div>
 
-  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
-
-  <!-- Gate Overlay (Midnight IST + Passcode) -->
-  <div id="gateOverlay" class="gate-overlay hidden" role="dialog" aria-modal="true">
-    <div class="gate-card glass">
-      <div class="pill-badge">Locked Surprise</div>
-      <h2 id="gateTitle">Wait for midnight</h2>
-      <p id="gateSub">Something special opens on December 28 at 12:00 AM IST.</p>
-      <div id="gateTimer" class="gate-timer hidden">--:--:--</div>
-
-      <form id="passForm" class="pass-form" autocomplete="off">
-        <input
-          id="passInput"
-          type="password"
-          inputmode="numeric"
-          maxlength="10"
-          placeholder="Enter passcode"
-          aria-label="Passcode"
-        />
-        <button id="gateUnlockBtn" type="submit" class="btn-primary">Unlock</button>
-      </form>
-      <p id="passError" class="pass-error" role="alert"></p>
+<main id="app" class="app-shell">
+  <section class="hero section">
+    <button id="heroBadge" type="button" class="pill-badge badge-btn reveal" aria-label="Birthday badge">December 28</button>
+    <h1 id="heroTitle" class="hero-title reveal">Happy Birthday</h1>
+    <p id="heroSubtitle" class="hero-subtitle reveal"></p>
+    <div class="hero-actions reveal">
+      <button id="scrollToGallery" type="button" class="btn-primary pressable">See our memories</button>
+      <button id="confettiBtn" type="button" class="btn-glass pressable">Celebrate</button>
     </div>
-  </div>
+  </section>
 
-  <main id="app" class="app-shell">
-    <!-- Hero -->
-    <section class="hero section">
-      <button id="heroBadge" type="button" class="pill-badge badge-btn reveal" aria-label="Birthday badge">
-        December 28
-      </button>
-      <h1 id="heroTitle" class="hero-title reveal">Happy Birthday</h1>
-      <p id="heroSubtitle" class="hero-subtitle reveal"></p>
-      <div class="hero-actions reveal">
-        <button id="scrollToGallery" type="button" class="btn-primary pressable">See our memories</button>
-        <button id="confettiBtn" type="button" class="btn-glass pressable">Celebrate</button>
+  <section id="togetherSection" class="section compact-section reveal">
+    <div class="together-card glass">
+      <span id="togetherLabel" class="pill-badge subtle">Time together</span>
+      <p id="togetherSub" class="together-sub"></p>
+      <div class="together-grid">
+        <div class="time-pill"><strong id="tDays">0</strong><span>Days</span></div>
+        <div class="time-pill"><strong id="tHrs">00</strong><span>Hrs</span></div>
+        <div class="time-pill"><strong id="tMin">00</strong><span>Min</span></div>
+        <div class="time-pill"><strong id="tSec">00</strong><span>Sec</span></div>
       </div>
-    </section>
-
-    <!-- Live Time Together Tracker -->
-    <section id="togetherSection" class="section compact-section reveal">
-      <div class="together-card glass">
-        <span id="togetherLabel" class="pill-badge subtle">Time together</span>
-        <p id="togetherSub" class="together-sub"></p>
-        <div class="together-grid">
-          <div class="time-pill">
-            <strong id="tDays">0</strong>
-            <span>Days</span>
-          </div>
-          <div class="time-pill">
-            <strong id="tHrs">00</strong>
-            <span>Hrs</span>
-          </div>
-          <div class="time-pill">
-            <strong id="tMin">00</strong>
-            <span>Min</span>
-          </div>
-          <div class="time-pill">
-            <strong id="tSec">00</strong>
-            <span>Sec</span>
-          </div>
-        </div>
-        <p id="togetherNote" class="together-note"></p>
-      </div>
-    </section>
-
-    <!-- Interactive Memory Gallery -->
-    <section id="gallerySection" class="section gallery-section reveal">
-      <div class="section-head">
-        <h2>Memories</h2>
-        <div class="segmented glass" id="segmentedControl" role="tablist" aria-label="Transition style">
-          <div class="seg-inner">
-            <div class="seg-thumb" id="segThumb" aria-hidden="true"></div>
-            <button type="button" class="seg-btn active" data-transition="stack" role="tab">Stack</button>
-            <button type="button" class="seg-btn" data-transition="coverflow" role="tab">Flow</button>
-            <button type="button" class="seg-btn" data-transition="morph" role="tab">Morph</button>
-            <button type="button" class="seg-btn" data-transition="fade" role="tab">Fade</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="gallery-stage" id="galleryStage" data-transition="stack" aria-live="polite">
-        <div id="galleryTrack" class="gallery-track"></div>
-      </div>
-
-      <div class="gallery-controls">
-        <button id="prevSlideBtn" type="button" class="icon-btn glass pressable" aria-label="Previous photo">‹</button>
-        <div class="slide-meta">
-          <span id="slideDate" class="meta-date"></span>
-          <h3 id="slideTitle" class="meta-title"></h3>
-          <p id="slideCaption" class="meta-caption"></p>
-          <span id="slideCounter" class="meta-counter"></span>
-        </div>
-        <button id="nextSlideBtn" type="button" class="icon-btn glass pressable" aria-label="Next photo">›</button>
-      </div>
-      <div id="slideDots" class="slide-dots" aria-label="Slide indicators"></div>
-    </section>
-
-    <!-- Personalized Letter -->
-    <section class="section reveal">
-      <article class="letter-card glass">
-        <div class="letter-top">
-          <span class="pill-badge subtle" id="letterEyebrow">Personal Note</span>
-          <span id="letterDate" class="letter-date"></span>
-        </div>
-        <h2 id="letterHeading" class="letter-heading"></h2>
-        <div id="letterBody" class="letter-body"></div>
-        <p id="letterSignature" class="letter-signature"></p>
-      </article>
-    </section>
-
-    <!-- Interactive Bento Notes -->
-    <section class="section reveal">
-      <div class="section-head">
-        <h2>Little Things</h2>
-        <p class="section-sub">Tap any card</p>
-      </div>
-      <div id="notesGrid" class="notes-grid"></div>
-    </section>
-
-    <!-- Spotify Song Part Player -->
-    <section id="songPartSection" class="section compact-section reveal">
-      <div class="song-card glass">
-        <div class="song-top-row">
-          <span class="pill-badge subtle">Our Song Part</span>
-          <div id="eqBars" class="eq-bars" aria-hidden="true">
-            <span></span><span></span><span></span><span></span>
-          </div>
-        </div>
-        <div class="song-meta">
-          <h2 id="songPartTitle">Our Song</h2>
-          <p id="songPartArtist" class="song-artist"></p>
-          <blockquote id="songPartQuote" class="song-quote"></blockquote>
-        </div>
-
-        <div class="song-part-bar">
-          <span id="songRangeBadge" class="range-chip"></span>
-          <button id="jumpPartBtn" type="button" class="btn-primary pressable btn-sm hidden">
-            Play part
-          </button>
-          <a id="songPartLink" class="btn-glass pressable btn-sm hidden" target="_blank" rel="noopener noreferrer">
-            Open in Spotify
-          </a>
-        </div>
-
-        <div id="songEmbedSlot" class="music-embed-wrap"></div>
-        <p id="songPartHint" class="song-hint"></p>
-      </div>
-    </section>
-
-    <!-- Soundtrack Playlist (sine fine) -->
-    <section id="musicSection" class="section compact-section reveal">
-      <div class="music-card glass">
-        <div class="music-head">
-          <span class="pill-badge subtle">Soundtrack</span>
-          <h2 id="musicTitle">sine fine</h2>
-          <p id="musicSub"></p>
-        </div>
-        <div id="musicEmbedWrap" class="music-embed-wrap"></div>
-        <a id="musicLink" class="btn-glass pressable hidden" target="_blank" rel="noopener noreferrer">
-          Open playlist on Spotify
-        </a>
-      </div>
-    </section>
-
-    <footer class="footer section reveal">
-      <div class="footer-actions">
-        <button id="footerConfettiBtn" type="button" class="btn-glass pressable">Replay celebration</button>
-        <a id="backLink" href="../" class="btn-glass pressable">← Back to countdown</a>
-      </div>
-      <p id="footerText" class="footer-text"></p>
-    </footer>
-  </main>
-
-  <!-- Fullscreen Lightbox -->
-  <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="Photo view">
-    <button id="lightboxClose" type="button" class="icon-btn glass pressable lightbox-close" aria-label="Close">✕</button>
-    <img id="lightboxImg" alt="" />
-    <p id="lightboxCaption" class="lightbox-caption"></p>
-  </div>
-
-  <!-- Note Bottom Sheet -->
-  <div id="sheetBackdrop" class="sheet-backdrop hidden"></div>
-  <div id="noteSheet" class="note-sheet glass hidden" role="dialog" aria-modal="true">
-    <div class="sheet-handle" aria-hidden="true"></div>
-    <span id="sheetTag" class="pill-badge subtle"></span>
-    <h3 id="sheetTitle"></h3>
-    <p id="sheetBody"></p>
-    <button id="sheetClose" type="button" class="btn-primary pressable sheet-close">Done</button>
-  </div>
-
-  <!-- Hidden 5-Tap Easter Egg Modal -->
-  <div id="eggBackdrop" class="sheet-backdrop hidden"></div>
-  <div id="eggModal" class="egg-modal glass hidden" role="dialog" aria-modal="true" aria-label="Secret note">
-    <span id="eggTag" class="pill-badge subtle">Secret Unlocked</span>
-    <h3 id="eggTitle"></h3>
-    <p id="eggBody"></p>
-    <button id="eggClose" type="button" class="btn-primary pressable">Keep secret</button>
-  </div>
-
-  <!-- Studio Mode (?edit=true) -->
-  <button id="studioFab" type="button" class="studio-fab hidden pressable" aria-label="Open Studio">
-    Edit & Photos
-  </button>
-
-  <div id="studioBackdrop" class="studio-backdrop hidden"></div>
-  <aside id="studioDrawer" class="studio-drawer hidden" aria-label="Birthday Studio Editor">
-    <div class="studio-header">
-      <div>
-        <h3>Birthday Studio</h3>
-        <span id="sizeBadge" class="size-badge">Ready</span>
-      </div>
-      <button id="studioClose" type="button" class="icon-btn pressable" aria-label="Close Studio">✕</button>
+      <p id="togetherNote" class="together-note"></p>
     </div>
+  </section>
 
-    <div class="studio-scroll">
-      <div class="studio-group">
-        <h4>1. Photos (Phone Gallery)</h4>
-        <p class="studio-hint">Auto-compressed (~960px JPEG) for fast mobile upload. Aim for 6–14 photos (~under 3 MB). Autosaves locally on this phone while editing.</p>
-        <div id="dropZone" class="drop-zone" role="button" tabindex="0">
-          <strong>Tap to pick photos from Gallery</strong>
-          <span>Multi-select supported (or drag & drop on laptop)</span>
-          <input id="fileInput" type="file" accept="image/*" multiple hidden />
+  <section id="gallerySection" class="section gallery-section reveal">
+    <div class="section-head">
+      <h2>Memories</h2>
+      <div class="segmented glass" id="segmentedControl" role="tablist" aria-label="Transition style">
+        <div class="seg-inner">
+          <div class="seg-thumb" id="segThumb" aria-hidden="true"></div>
+          <button type="button" class="seg-btn active" data-transition="stack" role="tab">Stack</button>
+          <button type="button" class="seg-btn" data-transition="coverflow" role="tab">Flow</button>
+          <button type="button" class="seg-btn" data-transition="morph" role="tab">Morph</button>
+          <button type="button" class="seg-btn" data-transition="fade" role="tab">Fade</button>
         </div>
-        <div id="photoList" class="photo-list"></div>
-      </div>
-
-      <div class="studio-group">
-        <h4>2. Hero & Look</h4>
-        <label>Her Name
-          <input id="edName" type="text" />
-        </label>
-        <label>Top Badge (also triggers 5-tap Easter egg)
-          <input id="edEyebrow" type="text" />
-        </label>
-        <label>Main Heading
-          <input id="edHeroTitle" type="text" />
-        </label>
-        <label>Subtitle
-          <textarea id="edHeroSub" rows="2"></textarea>
-        </label>
-        <div class="row-2">
-          <label>Theme
-            <select id="edTheme">
-              <option value="rose">Rose</option>
-              <option value="gold">Gold</option>
-              <option value="lavender">Lavender</option>
-            </select>
-          </label>
-          <label>Default Transition
-            <select id="edTransition">
-              <option value="stack">Stack</option>
-              <option value="coverflow">Flow (3D)</option>
-              <option value="morph">Morph</option>
-              <option value="fade">Fade</option>
-            </select>
-          </label>
-        </div>
-        <label>Access Gate
-          <select id="edGateMode">
-            <option value="passcode_and_time">Passcode + Midnight IST (Dec 28)</option>
-            <option value="passcode">Passcode only (281208)</option>
-            <option value="open">Open immediately</option>
-          </select>
-        </label>
-      </div>
-
-      <div class="studio-group">
-        <h4>3. Time Together Tracker</h4>
-        <label class="inline-check">
-          <input id="edTogEnabled" type="checkbox" />
-          <span>Show live tracker</span>
-        </label>
-        <label>Badge Label
-          <input id="edTogLabel" type="text" placeholder="Time together" />
-        </label>
-        <label>Small Subtitle
-          <input id="edTogSub" type="text" placeholder="Every second since it all started" />
-        </label>
-        <div class="row-2">
-          <label>Start Date
-            <input id="edTogDate" type="date" />
-          </label>
-          <label>Start Time (IST)
-            <input id="edTogTime" type="time" />
-          </label>
-        </div>
-      </div>
-
-      <div class="studio-group">
-        <h4>4. Personalized Message</h4>
-        <label>Letter Heading
-          <input id="edLetterHeading" type="text" />
-        </label>
-        <label>Your Message (blank line = new paragraph)
-          <textarea id="edLetterBody" rows="7"></textarea>
-        </label>
-        <label>Signature
-          <input id="edSignature" type="text" />
-        </label>
-      </div>
-
-      <div class="studio-group">
-        <h4>5. Spotify Song Part Player</h4>
-        <p class="studio-hint">In Spotify → Share → Copy link for a single song (track).</p>
-        <label>Spotify Track URL
-          <input id="edSongUrl" type="url" placeholder="https://open.spotify.com/track/..." />
-        </label>
-        <div class="row-2">
-          <label>Song Title
-            <input id="edSongTitle" type="text" placeholder="About You" />
-          </label>
-          <label>Artist
-            <input id="edSongArtist" type="text" placeholder="The 1975" />
-          </label>
-        </div>
-        <label>Why this part? (Lyric / note)
-          <textarea id="edSongQuote" rows="2"></textarea>
-        </label>
-        <div class="row-2">
-          <label>Start (MM:SS)
-            <input id="edSongStart" type="text" placeholder="1:24" inputmode="text" />
-          </label>
-          <label>End (MM:SS)
-            <input id="edSongEnd" type="text" placeholder="1:58" inputmode="text" />
-          </label>
-        </div>
-      </div>
-
-      <div class="studio-group">
-        <h4>6. Playlist Card (sine fine)</h4>
-        <label>Playlist Title
-          <input id="edMusicTitle" type="text" />
-        </label>
-        <label>Subtitle
-          <input id="edMusicSub" type="text" />
-        </label>
-        <label>Spotify Playlist Share URL (optional)
-          <input id="edMusicUrl" type="url" placeholder="https://open.spotify.com/playlist/..." />
-        </label>
-      </div>
-
-      <div class="studio-group">
-        <h4>7. Hidden Easter Egg (5-tap badge)</h4>
-        <label>Secret Badge
-          <input id="edEggTag" type="text" />
-        </label>
-        <label>Secret Title
-          <input id="edEggTitle" type="text" />
-        </label>
-        <label>Secret Message
-          <textarea id="edEggBody" rows="3"></textarea>
-        </label>
-      </div>
-
-      <div class="studio-group">
-        <div class="group-head-inline">
-          <h4>8. Little Note Cards</h4>
-          <button id="addNoteBtn" type="button" class="btn-mini">+ Add</button>
-        </div>
-        <div id="edNotes" class="ed-notes"></div>
       </div>
     </div>
-
-    <div class="studio-footer">
-      <button id="exportContentBtn" type="button" class="btn-primary pressable">Download content.js</button>
-      <button id="resetDraftBtn" type="button" class="btn-mini danger">Reset</button>
-      <p id="exportStatus" class="export-status"></p>
+    <div class="gallery-stage" id="galleryStage" data-transition="stack" aria-live="polite">
+      <div id="galleryTrack" class="gallery-track"></div>
     </div>
-  </aside>
+    <div class="gallery-controls">
+      <button id="prevSlideBtn" type="button" class="icon-btn glass pressable" aria-label="Previous photo">‹</button>
+      <div class="slide-meta">
+        <span id="slideDate" class="meta-date"></span>
+        <h3 id="slideTitle" class="meta-title"></h3>
+        <p id="slideCaption" class="meta-caption"></p>
+        <span id="slideCounter" class="meta-counter"></span>
+      </div>
+      <button id="nextSlideBtn" type="button" class="icon-btn glass pressable" aria-label="Next photo">›</button>
+    </div>
+    <div id="slideDots" class="slide-dots" aria-label="Slide indicators"></div>
+  </section>
 
-  <script src="./content.js"></script>
-  <script src="./script.js"></script>
+  <section class="section reveal">
+    <article class="letter-card glass">
+      <div class="letter-top">
+        <span class="pill-badge subtle" id="letterEyebrow">Personal Note</span>
+        <span id="letterDate" class="letter-date"></span>
+      </div>
+      <h2 id="letterHeading" class="letter-heading"></h2>
+      <div id="letterBody" class="letter-body"></div>
+      <p id="letterSignature" class="letter-signature"></p>
+    </article>
+  </section>
+
+  <section class="section reveal">
+    <div class="section-head"><h2>Little Things</h2><p class="section-sub">Tap any card</p></div>
+    <div id="notesGrid" class="notes-grid"></div>
+  </section>
+
+  <section id="songPartSection" class="section compact-section reveal">
+    <div class="song-card glass">
+      <div class="song-top-row">
+        <span class="pill-badge subtle">Our Song Part</span>
+        <div id="eqBars" class="eq-bars" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+      </div>
+      <div class="song-meta">
+        <h2 id="songPartTitle">Our Song</h2>
+        <p id="songPartArtist" class="song-artist"></p>
+        <blockquote id="songPartQuote" class="song-quote"></blockquote>
+      </div>
+      <div class="song-part-bar">
+        <span id="songRangeBadge" class="range-chip"></span>
+        <button id="jumpPartBtn" type="button" class="btn-primary pressable btn-sm hidden">Play part</button>
+        <a id="songPartLink" class="btn-glass pressable btn-sm hidden" target="_blank" rel="noopener noreferrer">Open in Spotify</a>
+      </div>
+      <div id="songEmbedSlot" class="music-embed-wrap"></div>
+      <p id="songPartHint" class="song-hint"></p>
+    </div>
+  </section>
+
+  <section id="musicSection" class="section compact-section reveal">
+    <div class="music-card glass">
+      <div class="music-head">
+        <span class="pill-badge subtle">Soundtrack</span>
+        <h2 id="musicTitle">sine fine</h2>
+        <p id="musicSub"></p>
+      </div>
+      <div id="musicEmbedWrap" class="music-embed-wrap"></div>
+      <a id="musicLink" class="btn-glass pressable hidden" target="_blank" rel="noopener noreferrer">Open playlist on Spotify</a>
+    </div>
+  </section>
+
+  <footer class="footer section reveal">
+    <div class="footer-actions">
+      <button id="footerConfettiBtn" type="button" class="btn-glass pressable">Replay celebration</button>
+      <a id="backLink" href="/" class="btn-glass pressable">← Back to countdown</a>
+    </div>
+    <p id="footerText" class="footer-text"></p>
+  </footer>
+</main>
+
+<div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="Photo view">
+  <button id="lightboxClose" type="button" class="icon-btn glass pressable lightbox-close" aria-label="Close">✕</button>
+  <img id="lightboxImg" alt=""/>
+  <p id="lightboxCaption" class="lightbox-caption"></p>
+</div>
+
+<div id="sheetBackdrop" class="sheet-backdrop hidden"></div>
+<div id="noteSheet" class="note-sheet glass hidden" role="dialog" aria-modal="true">
+  <div class="sheet-handle" aria-hidden="true"></div>
+  <span id="sheetTag" class="pill-badge subtle"></span>
+  <h3 id="sheetTitle"></h3>
+  <p id="sheetBody"></p>
+  <button id="sheetClose" type="button" class="btn-primary pressable sheet-close">Done</button>
+</div>
+
+<div id="eggBackdrop" class="sheet-backdrop hidden"></div>
+<div id="eggModal" class="egg-modal glass hidden" role="dialog" aria-modal="true" aria-label="Secret note">
+  <span id="eggTag" class="pill-badge subtle">Secret Unlocked</span>
+  <h3 id="eggTitle"></h3>
+  <p id="eggBody"></p>
+  <button id="eggClose" type="button" class="btn-primary pressable">Keep secret</button>
+</div>
+
+<div id="puppetStage" aria-live="polite">
+  <div id="puppetHit" class="puppet-hit" role="button" aria-label="Tap puppet for party horn">
+    <div id="puppetBubble" class="puppet-bubble">Pee-pee! Happy Birthday!</div>
+    <svg id="puppetSvg" viewBox="0 0 260 205" xmlns="http://www.w3.org/2000/svg">
+      <g class="arm-left">
+        <path d="M72 162 Q46 144 36 118" stroke="#ffe4d1" stroke-width="15" stroke-linecap="round" fill="none"/>
+        <path d="M72 162 Q58 153 52 145" stroke="var(--accent,#e0527c)" stroke-width="19" stroke-linecap="round" fill="none"/>
+        <circle cx="35" cy="116" r="8" fill="#ffe4d1"/>
+        <path d="M22 103l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#ffd166"/>
+      </g>
+      <path d="M68 208 Q70 150 108 148 Q146 150 148 208Z" fill="var(--accent,#e0527c)"/>
+      <path d="M76 154 Q84 166 92 154 Q100 166 108 154 Q116 166 124 154 Q132 166 140 154" fill="#fff" stroke="#f7e3ea" stroke-width="1.5"/>
+      <circle cx="108" cy="176" r="4.5" fill="#ffd166"/>
+      <circle cx="108" cy="192" r="4.5" fill="#ffd166"/>
+      <circle cx="67" cy="102" r="10" fill="#ffd6bc"/>
+      <circle cx="149" cy="102" r="10" fill="#ffd6bc"/>
+      <circle cx="108" cy="100" r="40" fill="#ffe4d1" stroke="#fff" stroke-width="3"/>
+      <ellipse cx="87" cy="109" rx="7" ry="4.5" fill="#ff8fab" opacity=".68"/>
+      <ellipse cx="129" cy="109" rx="7" ry="4.5" fill="#ff8fab" opacity=".68"/>
+      <path d="M88 94 Q94 86 100 94" stroke="#3a212b" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+      <path d="M116 94 Q122 86 128 94" stroke="#3a212b" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+      <g class="hat-group">
+        <polygon points="78,70 102,14 134,68" fill="var(--accent,#e0527c)" stroke="#fff" stroke-width="2"/>
+        <path d="M89 48 Q106 41 122 47" stroke="#ffd166" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+        <path d="M83 61 Q106 53 129 60" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        <circle cx="102" cy="14" r="8.5" fill="#ffd166"/>
+      </g>
+      <path d="M142 162 Q159 148 156 126" stroke="#ffe4d1" stroke-width="14" stroke-linecap="round" fill="none"/>
+      <circle cx="116" cy="116" r="5.5" fill="#d94e78"/>
+      <rect x="115" y="112" width="14" height="8" rx="3" fill="#fff" transform="rotate(-10 119 116)"/>
+      <g class="horn-coil">
+        <circle cx="132" cy="113" r="9.5" fill="#ffd166" stroke="#e0527c" stroke-width="2.5"/>
+        <circle cx="132" cy="113" r="4" fill="#e0527c"/>
+      </g>
+      <g class="horn-unroll">
+        <path d="M126 112 L222 93 L224 107 L128 120Z" fill="#ffd166" stroke="#e0527c" stroke-width="2"/>
+        <path d="M146 109 L154 116 M168 104 L176 112 M190 99 L198 108 M210 95 L218 105" stroke="#e0527c" stroke-width="4" stroke-linecap="round"/>
+        <path d="M222 99 C232 95 234 109 225 111 C219 112 220 103 226 103" fill="none" stroke="#ff5c8d" stroke-width="3.5" stroke-linecap="round"/>
+      </g>
+      <g class="horn-burst">
+        <path d="M232 92 L245 84 M236 101 L252 100 M234 110 L247 118" stroke="#ffd166" stroke-width="3.5" stroke-linecap="round"/>
+        <circle cx="249" cy="91" r="3.5" fill="#ff5c8d"/>
+        <circle cx="255" cy="109" r="3" fill="#7f5af0"/>
+      </g>
+    </svg>
+  </div>
+</div>
+
+<script src="/birthday/content.js"></script>
+<script src="/birthday/script.js"></script>
 </body>
 </html>
